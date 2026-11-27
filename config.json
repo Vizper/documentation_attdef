@@ -1,0 +1,15 @@
+{
+  "api_base": "https://x.x.x.x:xxxx",
+  "email": "xxxxx@xxxx.xxx",
+  "password": "xxxxxxx",
+  "team_id": 12,
+  "team_name": "",
+  "token": "",
+  "flag_regex": "PLAYIT\\{[A-Za-z0-9_\\-]+\\}",
+  "max_workers_per_challenge": 9,
+  "exploit_timeout_seconds": 12,
+  "tick_wave1_delay_seconds": 3,
+  "tick_wave2_delay_seconds": 22,
+  "batch_flush_interval_seconds": 2.5,
+  "max_batch_size": 128
+}
