@@ -17,6 +17,7 @@ Toolkit, dokumentasi, dan panduan *Attack & Defense CTF* (PLAY IT! PLUS API v2.0
 | File | Fungsi |
 | :--- | :--- |
 | [attack_engine.py](attack_engine.py) | Mesin paralel yang memuat modul di `exploits/` (`chal_<id>_<nama>.py`), memantau pergantian tick, menjalankan Wave 1 & Wave 2 ke semua target lawan (kecuali `team_id` sendiri), melakukan deduplikasi & batch submit flag (maks 128 per batch), dan menampilkan info SSH saat challenge ter-unlock. |
+| [attack_engine_curl.py](attack_engine_curl.py) | Versi multi-thread dengan dukungan native `curl` (file `chal_<id>_<nama>.sh` di `exploits/`, modul `.py`, maupun mode ad-hoc `--challenge` + `--curl` dengan placeholder `{host}` dan `{port}`). |
 | [exploits/chal_1_example.py](exploits/chal_1_example.py) | Contoh template modul solver yang kompatibel dengan `attack_engine.py`. |
 
 ### C. Panduan Defense, Hardening & Referensi
@@ -57,7 +58,7 @@ Toolkit, dokumentasi, dan panduan *Attack & Defense CTF* (PLAY IT! PLUS API v2.0
 4. **Verifikasi `flag_regex`** di [config.json](config.json) agar sesuai dengan format flag lomba.
 
 ### Langkah 2 — Jalankan Attack Engine
-1. Taruh script solver per challenge di folder `exploits/` dengan format nama `chal_<id>_<nama>.py`.
+1. Taruh script solver per challenge di folder `exploits/` dengan format nama `chal_<id>_<nama>.py` (atau `chal_<id>_<nama>.sh` jika menggunakan `attack_engine_curl.py`).
 2. Uji 1 gelombang terlebih dahulu:
    ```bash
    python3 attack_engine.py --once
@@ -66,6 +67,25 @@ Toolkit, dokumentasi, dan panduan *Attack & Defense CTF* (PLAY IT! PLUS API v2.0
    ```bash
    python3 attack_engine.py
    ```
+4. **Alternatif pakai `curl` multi-thread ([attack_engine_curl.py](attack_engine_curl.py))**:
+   - **Via script `.sh` di `exploits/`** (`$1` = host, `$2` = port):
+     ```bash
+     # contoh isi exploits/chal_1_web.sh
+     #!/usr/bin/env bash
+     curl -s --noproxy '*' --max-time 3 "http://$1:$2/<ENDPOINT>"
+     ```
+     ```bash
+     python3 attack_engine_curl.py --once   # tes 1 gelombang
+     python3 attack_engine_curl.py          # daemon otomatis tiap tick
+     ```
+   - **Via one-liner ad-hoc** (`{host}` dan `{port}` otomatis diisi oleh engine untuk semua target lawan):
+     ```bash
+     python3 attack_engine_curl.py \
+       --challenge 1 \
+       --curl "curl -s --noproxy '*' --max-time 3 'http://{host}:{port}/<ENDPOINT>'" \
+       --once
+     ```
+     *(Hilangkan `--once` jika ingin one-liner tersebut jalan terus sebagai daemon tiap tick.)*
 
 ### Langkah 3 — Defense & Patching (Begitu SSH Ter-unlock)
 1. Saat flag pertama dari suatu challenge diterima, `attack_engine.py` akan mencetak kredensial SSH. Bisa juga dicek manual dengan:
